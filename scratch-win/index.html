@@ -81,7 +81,8 @@ $("start").onclick=async()=>{
  const supports=Number($("supports").value);
  const person=selectedAssociate;
  if(!person){modal("Select your name","Please tap your name in the search results to select it before continuing.","👤");$("associate").focus();return;}
- if($("supports").value===""||!Number.isInteger(supports)||supports<0){modal("Enter support count","Please enter your support count before scratching.","✍️");return;}\n if(supports>=100){modal("Check your support count","You entered 100 or more. Support count must be a two-digit number or less. It looks like you may have entered the donation amount instead of the number of supports. Please check your TMC FORM and enter the actual support count.","⚠️");$("supports").focus();return;}
+ if($("supports").value===""||!Number.isInteger(supports)||supports<0){modal("Enter support count","Please enter your support count before scratching.","✍️");return;}
+ if(supports>=100){modal("Check your support count","You entered 100 or more. Support count must be a two-digit number or less. It looks like you may have entered the donation amount instead of the number of supports. Please check your TMC FORM and enter the actual support count.","⚠️");$("supports").focus();return;}
  $("start").disabled=true;$("start").textContent="VERIFYING TMC FORM…";
  try{
   const {status,data}=await callApi({action:"start",associate_id:person.id,associate_name:person.name,support_count:supports});

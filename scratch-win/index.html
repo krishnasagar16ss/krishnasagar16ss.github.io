@@ -86,7 +86,7 @@ $("start").onclick=async()=>{
  $("start").disabled=true;$("start").textContent="VERIFYING TMC FORM…";
  try{
   const {status,data}=await callApi({action:"start",associate_id:person.id,associate_name:person.name,support_count:supports});
-  if(data.no_forms){modal("UPDATE NEW FORM","Update new form on TMC APP","📋");return;}
+  if(data.no_forms){modal("SCRATCH NOT AVAILABLE",data.message||"Update a new FORM on TMC APP before trying to scratch.","📋");return;}
   activeAttempt=data.attempt_id;selectedName=person.name;
   $("entry").classList.add("hidden");$("game").classList.remove("hidden");$("support-pill").textContent=supports+" SUPPORTS";buildGrid();
   window.scrollTo({top:$("game").offsetTop-16,behavior:"smooth"});

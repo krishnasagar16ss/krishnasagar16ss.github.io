@@ -52,29 +52,25 @@ function renderAssociateOptions(query=""){
 }
 async function loadAssociates(){
  const status=$("associate-status");
- status.textContent="Loading Associate list…";status.classList.remove("error");
+ status.textContent="Connecting to ALZA TMC Manager…";status.classList.remove("error");
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
  try{
-  // Load the public Associate directory directly from the TMC RPC.
-  // This avoids making the name picker depend on the Scratch API's cleanup/start workflow.
   const response=await fetch("https://chwnbnekgqlbdqoenazn.supabase.co/rest/v1/rpc/scratch_list_associates",{
-   method:"POST",
-   headers:{
-    "Content-Type":"application/json",
-    "apikey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNod25ibmVrZ3FsYmRxb2VuYXpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk4ODE5MjcsImV4cCI6MjEwNTQ1NzkyN30.T3fWiiL1ZDIR1mtfon2igyrOr4aL5YN_Bqh2sv3a1jc",
-    "Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNod25ibmVrZ3FsYmRxb2VuYXpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk4ODE5MjcsImV4cCI6MjEwNTQ1NzkyN30.T3fWiiL1ZDIR1mtfon2igyrOr4aL5YN_Bqh2sv3a1jc"
-   },
-   body:"{}"
+   method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_KJYZ7oaCpzGS4yfupnNp-A_1gOUzwaN","Authorization":"Bearer sb_publishable_KJYZ7oaCpzGS4yfupnNp-A_1gOUzwaN"},
+   body:"{}",signal:controller.signal
   });
-  if(!response.ok){const detail=await response.text();throw new Error("Associate list request failed ("+response.status+"): "+detail);}
-  const data=await response.json();
-  if(!Array.isArray(data))throw new Error("Unexpected Associate list response.");
+  const raw=await response.text();
+  if(!response.ok)throw new Error("TMC directory returned HTTP "+response.status+(raw?": "+raw.slice(0,180):""));
+  const data=JSON.parse(raw);
+  if(!Array.isArray(data))throw new Error("TMC directory returned an unexpected response.");
   associates=data.filter(a=>a&&a.id&&a.name).sort((a,b)=>a.name.localeCompare(b.name));
-  status.textContent=associates.length+" Associates loaded · Tap to search";status.classList.remove("error");
+  status.textContent=associates.length+" Associates loaded from ALZA TMC Manager · Tap to search";status.classList.remove("error");
+  if($("associate").value.trim())renderAssociateOptions($("associate").value);
  }catch(e){
-  console.error("ALZA ORG Associate list error:",e);
-  status.textContent="Could not load Associates. Tap here to retry.";
+  console.error("ALZA ORG TMC Associate directory:",e);
+  status.textContent=e.name==="AbortError"?"TMC connection timed out. Tap here to retry.":(e.message||"Could not load Associates. Tap here to retry.");
   status.classList.add("error");
- }
+ }finally{clearTimeout(timeout);}
 }
 $("associate").addEventListener("focus",()=>renderAssociateOptions($("associate").value));
 $("associate").addEventListener("input",()=>{selectedAssociate=null;$("associate-status").textContent="Choose your name from the list";renderAssociateOptions($("associate").value);});

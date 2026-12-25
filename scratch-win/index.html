@@ -26,7 +26,7 @@ button{border:0;border-radius:12px;padding:14px 18px;font-weight:800;font-size:1
 <div class="field picker"><label for="associate">SELECT ASSOCIATE</label><input id="associate" type="search" placeholder="Tap and type to search your name..." autocomplete="off" autocapitalize="words" aria-autocomplete="list" aria-expanded="false"><div id="associate-options" class="options hidden" role="listbox"></div><div id="associate-status" class="picker-status">Loading Associate list…</div></div>
 <div class="field"><label for="supports">SUPPORT COUNT</label><input id="supports" type="number" min="0" step="1" inputmode="numeric" placeholder="Enter support count"></div>
 <button class="primary" id="start">UNLOCK MY SCRATCH CARD</button>
-<p class="hint">Your chance is verified live against today's FORM entries in ALZA TMC Manager. One FORM gives one scratch only. Gifts may be replaced with an equal or higher-value item within the same tier if unavailable.</p>
+<p class="hint">PREVIEW ONLY: entries and scratch results are not saved. Final competition will verify TMC FORMs and allow one scratch per FORM. Gifts may be substituted within the same tier if unavailable.</p>
 </section>
 <section class="panel game hidden" id="game">
 <div class="game-head"><h2>Your lucky grid</h2><span class="pill" id="support-pill">0 SUPPORTS</span></div>
@@ -82,19 +82,13 @@ $("associate-status").addEventListener("click",()=>{if(!associates.length)const 
 document.addEventListener("click",e=>{if(!e.target.closest(".picker")){$("associate-options").classList.add("hidden");$("associate").setAttribute("aria-expanded","false");}});
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("start").onclick=async()=>{
- const supports=Number($("supports").value);
- const person=selectedAssociate;
+ const supports=Number($("supports").value),person=selectedAssociate;
  if(!person){modal("Select your name","Please tap your name in the search results to select it before continuing.","👤");$("associate").focus();return;}
  if($("supports").value===""||!Number.isInteger(supports)||supports<0){modal("Enter support count","Please enter your support count before scratching.","✍️");return;}
- if(supports>=100){modal("Check your support count","You entered 100 or more. Support count must be a two-digit number or less. It looks like you may have entered the donation amount instead of the number of supports. Please check your TMC FORM and enter the actual support count.","⚠️");$("supports").focus();return;}
- $("start").disabled=true;$("start").textContent="VERIFYING TMC FORM…";
- try{
-  const {status,data}=await callApi({action:"start",associate_id:person.id,associate_name:person.name,support_count:supports});
-  if(data.no_forms){modal("SCRATCH NOT AVAILABLE",data.message||"Update a new FORM on TMC APP before trying to scratch.","📋");return;}
-  activeAttempt=data.attempt_id;selectedName=person.name;
-  $("entry").classList.add("hidden");$("game").classList.remove("hidden");$("support-pill").textContent=supports+" SUPPORTS";buildGrid();
-  window.scrollTo({top:$("game").offsetTop-16,behavior:"smooth"});
- }catch(e){modal("Unable to start",e.message,"⚠️");}
+ if(supports>=100){modal("Check your support count","You entered 100 or more. This may be a donation amount rather than the number of supports. Please check your TMC FORM.","⚠️");$("supports").focus();return;}
+ $("start").disabled=true;$("start").textContent="PREPARING PREVIEW…";
+ try{activeAttempt={preview:true,associate_name:person.name,support_count:supports,card_values:previewGifts(supports)};selectedName=person.name;$("entry").classList.add("hidden");$("game").classList.remove("hidden");$("support-pill").textContent=supports+" SUPPORTS · PREVIEW";buildGrid();window.scrollTo({top:$("game").offsetTop-16,behavior:"smooth"});}
+ catch(e){modal("Unable to start preview",e.message,"⚠️");}
  finally{$("start").disabled=false;$("start").textContent="UNLOCK MY SCRATCH CARD";}
 };
 function buildGrid(){const grid=$("grid");grid.innerHTML="";for(let i=0;i<9;i++){
@@ -107,7 +101,7 @@ function buildGrid(){const grid=$("grid");grid.innerHTML="";for(let i=0;i<9;i++)
  canvas.addEventListener("pointermove",scratch);canvas.addEventListener("pointerup",()=>scratching=false);canvas.addEventListener("pointercancel",()=>scratching=false);
  }}
 async function reveal(index){if(!activeAttempt)return;document.querySelectorAll(".foil").forEach(c=>c.style.pointerEvents="none");
- try{const {data}=await callApi({action:"reveal",attempt_id:activeAttempt,selected_index:index});const a=data.attempt;
+ try{const a=activeAttempt; if(!a.preview)throw new Error("Preview-only mode is enabled."); a.selected_index=index; a.prize_name=a.card_values[index].name; a.prize_image=a.card_values[index].image; a.prize_amount=a.card_values[index].price;
  document.querySelectorAll(".card").forEach((el,i)=>{const gift=a.card_values[i];el.querySelector(".amount").innerHTML='<div class="gift-card-content"><img src="'+escapeHtml(gift.image)+'" alt="'+escapeHtml(gift.name)+'" loading="lazy"><strong>'+escapeHtml(gift.name)+'</strong><small>₹'+Number(gift.price)+'</small></div>';el.querySelector("canvas").classList.add("hidden");if(i===a.selected_index)el.classList.add("winner");});
  const result=$("result");result.classList.remove("hidden");
  const won=a.prize_name||a.card_values[a.selected_index].name;

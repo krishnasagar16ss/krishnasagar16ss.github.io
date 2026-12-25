@@ -39,7 +39,7 @@ button{border:0;border-radius:12px;padding:14px 18px;font-weight:800;font-size:1
 const API="https://sqgymglyshbyqhlnmxlj.supabase.co/functions/v1/scratch-win-api";
 let associates=[],activeAttempt=null,selectedName="",selectedAssociate=null,preparedCertificateFile=null;
 const $=id=>document.getElementById(id);
-const PREVIEW_ONLY=true;
+const PREVIEW_ONLY=false;
 async function callApi(payload){const response=await fetch("https://sqgymglyshbyqhlnmxlj.supabase.co/functions/v1/scratch-win-api",{method:"POST",headers:{"Content-Type":"application/json","apikey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzcWd5bWdseXNoYnlocWxubXhsaiIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzkxNDU3Nzk3LCJleHAiOjIxMDcwMzM3OTd9.YLBvJK2B0kOFcRWToIvnHyvyWSXyIWMHzwqQf4frsvM","Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzcWd5bWdseXNoYnlocWxubXhsaiIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzkxNDU3Nzk3LCJleHAiOjIxMDcwMzM3OTd9.YLBvJK2B0kOFcRWToIvnHyvyWSXyIWMHzwqQf4frsvM"},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok)throw new Error(data.message||data.error||"Unable to complete request.");return data;}
 function shuffleLocal(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function previewGifts(supports){

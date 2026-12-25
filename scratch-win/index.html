@@ -58,10 +58,8 @@ function previewGifts(supports){
   {name:"Lotte Choco Pie 12 Pack",price:139,image:"https://shop.yutaka.london/cdn/shop/files/23747.jpg?v=1689541104"},
   {name:"Sunfeast Dark Fantasy Yumfills 242g",price:92,image:"https://www.bbassets.com/media/uploads/p/xl/40110218_3-sunfeast-choco-pie-dark-fantasy-yumfills-pie.jpg"}
  ];
- const ferreroShowcase={name:"Ferrero Rocher 4 Pieces · Special Showcase",price:180,image:"https://www.ferrerorocher.com/int/sites/ferrerorocher20_int/files/2021-09/4_pieces.png"};
- const gifts=shuffleLocal(high.slice());
- gifts.splice(Math.floor(Math.random()*6),0,ferreroShowcase);
- return supports<8?shuffleLocal(low.slice()):gifts;
+ const ferreroShowcase={name:"Ferrero Rocher 4 Pieces · Special Showcase",price:180,image:"https://www.ferrerorocher.com/kr/sites/ferrerorocher20_kr/files/2022-11/t4_0.png?t=1761068676"};
+ return supports<8?shuffleLocal(low.slice()):shuffleLocal([...high,ferreroShowcase]);
 }
 
 function modal(title,msg,icon="✨"){ $("modal-title").textContent=title;$("modal-text").textContent=msg;$("modal-icon").textContent=icon;$("modal").classList.remove("hidden");}
@@ -125,7 +123,7 @@ function buildGrid(){const grid=$("grid");grid.innerHTML="";for(let i=0;i<6;i++)
  }}
 async function reveal(index){if(!activeAttempt)return;document.querySelectorAll(".foil").forEach(c=>c.style.pointerEvents="none");
  try{const a=activeAttempt; if(!a.preview)throw new Error("Preview-only mode is enabled."); a.selected_index=index; a.prize_name=a.card_values[index].name; a.prize_image=a.card_values[index].image; a.prize_amount=a.card_values[index].price;
- document.querySelectorAll(".card").forEach((el,i)=>{const gift=a.card_values[i];el.querySelector(".amount").innerHTML='<div class="gift-card-content"><img src="'+escapeHtml(gift.image)+'" alt="'+escapeHtml(gift.name)+'" loading="lazy"><strong>'+escapeHtml(gift.name)+'</strong></div>';el.querySelector("canvas").classList.add("hidden");if(i===a.selected_index)el.classList.add("winner");});
+ document.querySelectorAll(".card").forEach((el,i)=>{const gift=a.card_values[i];if(gift.name.includes("Special Showcase"))return;el.querySelector(".amount").innerHTML='<div class="gift-card-content"><img src="'+escapeHtml(gift.image)+'" alt="'+escapeHtml(gift.name)+'" loading="lazy"><strong>'+escapeHtml(gift.name)+'</strong></div>';el.querySelector("canvas").classList.add("hidden");if(i===a.selected_index)el.classList.add("winner");});
  const result=$("result");result.classList.remove("hidden");
  const won=a.prize_name||a.card_values[a.selected_index].name;
  result.innerHTML='<h3>Congratulations, '+escapeHtml(a.associate_name)+'!</h3><img src="'+escapeHtml(a.prize_image||a.card_values[a.selected_index].image)+'" alt="'+escapeHtml(won)+'" style="width:min(220px,75%);height:160px;object-fit:contain;background:#fff;border-radius:14px;padding:8px;margin:8px auto"><div class="big" style="font-size:24px">'+escapeHtml(won)+'</div><p>Your gift will be provided by ALZA ORG.</p><div class="actions"><button class="primary" id="share" disabled>PREPARING CERTIFICATE…</button><button class="secondary" id="save">SAVE CERTIFICATE</button></div>';

@@ -136,11 +136,23 @@ async function reveal(index){if(!activeAttempt)return;document.querySelectorAll(
  },"image/png"));$("save").onclick=()=>saveCertificate(a);result.scrollIntoView({behavior:"smooth",block:"center"});
  }catch(e){modal("Could not reveal",e.message,"⚠️");}
 }
-function certificateCanvas(a){const c=document.createElement("canvas");c.width=1200;c.height=1500;const x=c.getContext("2d");const g=x.createLinearGradient(0,0,1200,1500);g.addColorStop(0,"#0b101a");g.addColorStop(.55,"#202b3c");g.addColorStop(1,"#090c13");x.fillStyle=g;x.fillRect(0,0,1200,1500);x.strokeStyle="#d6ad62";x.lineWidth=5;x.strokeRect(42,42,1116,1416);x.textAlign="center";x.fillStyle="#e8c77e";x.font="bold 34px Arial";x.fillText("ALZA ORG",600,130);x.font="22px Arial";x.fillStyle="#aeb8c8";x.fillText("PEOPLE • PURPOSE • PERFORMANCE",600,178);x.strokeStyle="#9c7840";x.beginPath();x.moveTo(220,230);x.lineTo(980,230);x.stroke();x.fillStyle="#fff";x.font="54px Georgia";x.fillText("CONGRATULATIONS",600,330);x.fillStyle="#d9b66e";x.font="38px Georgia";x.fillText(a.associate_name,600,410);x.fillStyle="#c5ceda";x.font="26px Arial";x.fillText("YOU HAVE WON",600,490);
- const img=new Image();img.crossOrigin="anonymous";let imageReady=false;
- return new Promise(resolve=>{const finish=()=>{x.fillStyle="#f3d48f";x.font="bold 48px Georgia";wrapText(x,a.prize_name||a.card_values[a.selected_index].name,600,1050,900,62);x.fillStyle="#c3cbd6";x.font="24px Arial";x.fillText("SCRATCH & WIN · 25 DECEMBER 2026",600,1190);x.fillStyle="#8895a8";x.font="20px Arial";x.fillText("One form. One chance. One surprise.",600,1270);x.fillStyle="#e2c17c";x.font="20px Arial";x.fillText("ALZA ORG",600,1370);resolve(c);};
- const name=a.prize_name||a.card_values[a.selected_index].name;img.onload=()=>{imageReady=true;x.fillStyle="#fff";x.fillRect(300,550,600,420);const scale=Math.min(540/img.width,380/img.height);const w=img.width*scale,h=img.height*scale;x.drawImage(img,600-w/2,760-h/2,w,h);finish();};img.onerror=finish;img.src=a.prize_image||a.card_values[a.selected_index].image;if(!img.src)finish();
- });}
+function certificateCanvas(a){
+ const c=document.createElement("canvas");c.width=1200;c.height=1500;const x=c.getContext("2d");
+ const bg=x.createLinearGradient(0,0,1200,1500);bg.addColorStop(0,"#092b22");bg.addColorStop(.52,"#123b2d");bg.addColorStop(1,"#071c18");x.fillStyle=bg;x.fillRect(0,0,1200,1500);
+ x.fillStyle="#8d1725";x.fillRect(0,0,1200,22);x.fillRect(0,1478,1200,22);
+ x.strokeStyle="#d9b86e";x.lineWidth=5;x.strokeRect(34,34,1132,1432);x.strokeStyle="#f0dfaa";x.lineWidth=1.5;x.strokeRect(52,52,1096,1396);
+ for(let i=0;i<150;i++){const px=(i*197)%1200,py=(i*317)%1500,r=(i%3)+1;x.fillStyle="rgba(255,245,218,"+(0.12+(i%4)*0.045)+")";x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill();}
+ function holly(px,py,flip){x.save();x.translate(px,py);x.scale(flip,1);x.fillStyle="#a91f32";x.beginPath();x.arc(0,0,13,0,Math.PI*2);x.arc(28,7,13,0,Math.PI*2);x.arc(14,25,13,0,Math.PI*2);x.fill();x.fillStyle="#e7c66f";x.beginPath();x.arc(10,8,5,0,Math.PI*2);x.arc(24,13,5,0,Math.PI*2);x.arc(17,24,5,0,Math.PI*2);x.fill();x.restore();}
+ holly(82,82,1);holly(1118,82,-1);holly(82,1418,1);holly(1118,1418,-1);
+ x.textAlign="center";x.fillStyle="#f0d48b";x.font="bold 36px Arial";x.fillText("ALZA ORG",600,132);x.fillStyle="#e8eee8";x.font="21px Arial";x.fillText("PEOPLE • PURPOSE • PERFORMANCE",600,176);
+ x.fillStyle="#fff0c7";x.font="italic 48px Georgia";x.fillText("A Christmas Surprise!",600,280);x.fillStyle="#e4c477";x.font="bold 54px Georgia";x.fillText("CONGRATULATIONS",600,370);
+ x.fillStyle="#ffffff";x.font="38px Georgia";x.fillText(a.associate_name,600,445);x.fillStyle="#e7d9b5";x.font="24px Arial";x.fillText("YOU HAVE WON",600,505);
+ x.fillStyle="#a91f32";x.fillRect(300,550,600,430);x.strokeStyle="#e5c875";x.lineWidth=4;x.strokeRect(300,550,600,430);
+ const img=new Image();img.crossOrigin="anonymous";
+ return new Promise(resolve=>{const finish=()=>{x.fillStyle="#f5d98e";x.font="bold 46px Georgia";wrapText(x,a.prize_name||a.card_values[a.selected_index].name,600,1070,940,58);x.fillStyle="#f4eee0";x.font="23px Arial";x.fillText("MAY YOUR CHRISTMAS BE FILLED WITH JOY",600,1210);x.fillStyle="#e5c875";x.font="22px Arial";x.fillText("SCRATCH & WIN  •  25 DECEMBER 2026",600,1285);x.fillStyle="#f4eee0";x.font="20px Arial";x.fillText("With warm wishes from ALZA ORG",600,1350);resolve(c);};
+ img.onload=()=>{x.fillStyle="#fffdf8";x.fillRect(318,568,564,394);const scale=Math.min(520/img.width,350/img.height);const w=img.width*scale,h=img.height*scale;x.drawImage(img,600-w/2,765-h/2,w,h);finish();};img.onerror=finish;img.src=a.prize_image||a.card_values[a.selected_index].image;if(!img.src)finish();
+ });
+}
 function wrapText(ctx,text,cx,y,maxWidth,lineHeight){const words=String(text).split(" ");let line="",lines=[];for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);lines.slice(0,2).forEach((l,i)=>ctx.fillText(l,cx,y+i*lineHeight));}
 function saveCertificate(a){certificateCanvas(a).then(c=>c.toBlob(blob=>{if(blob)downloadBlob(blob,"ALZA-ORG-Win-"+a.associate_name.replace(/[^a-z0-9]/gi,"-")+".png");},"image/png"));}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}

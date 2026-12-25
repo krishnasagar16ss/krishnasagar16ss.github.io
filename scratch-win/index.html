@@ -26,7 +26,7 @@ button{border:0;border-radius:12px;padding:14px 18px;font-weight:800;font-size:1
 <div class="field picker"><label for="associate">SELECT ASSOCIATE</label><input id="associate" type="search" placeholder="Tap and type to search your name..." autocomplete="off" autocapitalize="words" aria-autocomplete="list" aria-expanded="false"><div id="associate-options" class="options hidden" role="listbox"></div><div id="associate-status" class="picker-status">Loading Associate list…</div></div>
 <div class="field"><label for="supports">SUPPORT COUNT</label><input id="supports" type="number" min="0" step="1" inputmode="numeric" placeholder="Enter support count"></div>
 <button class="primary" id="start">UNLOCK MY SCRATCH CARD</button>
-<p class="hint">PREVIEW ONLY: entries and scratch results are not saved. Final competition will verify TMC FORMs and allow one scratch per FORM. Gifts may be substituted within the same tier if unavailable.</p>
+<p class="hint">Final competition will verify TMC FORMs and allow one scratch per FORM. Gifts may be substituted within the same tier if unavailable.</p>
 </section>
 <section class="panel game hidden" id="game">
 <div class="game-head"><h2>Your lucky grid</h2><span class="pill" id="support-pill">0 SUPPORTS</span></div>
@@ -58,7 +58,7 @@ function previewGifts(supports){
   {name:"Lotte Choco Pie 12 Pack",price:139,image:"https://shop.yutaka.london/cdn/shop/files/23747.jpg?v=1689541104"},
   {name:"Sunfeast Dark Fantasy Yumfills 242g",price:92,image:"https://www.bbassets.com/media/uploads/p/xl/40110218_3-sunfeast-choco-pie-dark-fantasy-yumfills-pie.jpg"}
  ];
- const ferreroShowcase={name:"Ferrero Rocher 4 Pieces · Special Showcase",price:180,image:"https://www.ferrerorocher.com/kr/sites/ferrerorocher20_kr/files/2022-11/t4_0.png?t=1761068676"};
+ const ferreroShowcase={name:"Ferrero Rocher 4 Pieces · Special Showcase",price:180,image:"https://www.ferrerorocher.com/in/sites/ferrerorocher20_in/files/2022-09/t4-608x548.png?t=1770741330"};
  return supports<8?shuffleLocal(low.slice()):shuffleLocal([...high,ferreroShowcase]);
 }
 
@@ -105,7 +105,7 @@ $("start").onclick=async()=>{
  if($("supports").value===""||!Number.isInteger(supports)||supports<0){modal("Enter support count","Please enter your support count before scratching.","✍️");return;}
  if(supports>=100){modal("Check your support count","You entered 100 or more. This may be a donation amount rather than the number of supports. Please check your TMC FORM.","⚠️");$("supports").focus();return;}
  $("start").disabled=true;$("start").textContent="PREPARING PREVIEW…";
- try{activeAttempt={preview:true,associate_name:person.name,support_count:supports,card_values:previewGifts(supports)};selectedName=person.name;$("entry").classList.add("hidden");$("game").classList.remove("hidden");$("support-pill").textContent=supports+" SUPPORTS · PREVIEW";buildGrid();window.scrollTo({top:$("game").offsetTop-16,behavior:"smooth"});}
+ try{activeAttempt={preview:true,associate_name:person.name,support_count:supports,card_values:previewGifts(supports)};selectedName=person.name;$("entry").classList.add("hidden");$("game").classList.remove("hidden");$("support-pill").textContent=supports+" SUPPORTS";buildGrid();window.scrollTo({top:$("game").offsetTop-16,behavior:"smooth"});}
  catch(e){modal("Unable to start preview",e.message,"⚠️");}
  finally{$("start").disabled=false;$("start").textContent="UNLOCK MY SCRATCH CARD";}
 };

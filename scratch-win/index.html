@@ -78,7 +78,7 @@ async function loadAssociates(){
 }
 $("associate").addEventListener("focus",()=>renderAssociateOptions($("associate").value));
 $("associate").addEventListener("input",()=>{selectedAssociate=null;$("associate-status").textContent="Choose your name from the list";renderAssociateOptions($("associate").value);});
-$("associate-status").addEventListener("click",()=>{if(!associates.length)const todayDisplay=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",day:"2-digit",month:"long",year:"numeric"}).format(new Date()).toUpperCase();$("competition-date").textContent=todayDisplay;$("footer-date").textContent=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date());loadAssociates();else renderAssociateOptions($("associate").value);});
+$("associate-status").addEventListener("click",()=>{if(!associates.length)loadAssociates();else renderAssociateOptions($("associate").value);});
 document.addEventListener("click",e=>{if(!e.target.closest(".picker")){$("associate-options").classList.add("hidden");$("associate").setAttribute("aria-expanded","false");}});
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("start").onclick=async()=>{
@@ -118,5 +118,8 @@ function certificateCanvas(a){const c=document.createElement("canvas");c.width=1
 function wrapText(ctx,text,cx,y,maxWidth,lineHeight){const words=String(text).split(" ");let line="",lines=[];for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);lines.slice(0,2).forEach((l,i)=>ctx.fillText(l,cx,y+i*lineHeight));}
 function saveCertificate(a){certificateCanvas(a).toBlob(blob=>{if(blob)downloadBlob(blob,"ALZA-ORG-Win-"+a.associate_name.replace(/[^a-z0-9]/gi,"-")+".png");},"image/png");}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+const todayDisplay=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",day:"2-digit",month:"long",year:"numeric"}).format(new Date()).toUpperCase();
+$("competition-date").textContent=todayDisplay;
+$("footer-date").textContent=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date());
 loadAssociates();
 </script></body></html>

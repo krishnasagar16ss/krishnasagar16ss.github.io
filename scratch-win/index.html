@@ -30,7 +30,7 @@ button{border:0;border-radius:12px;padding:14px 18px;font-weight:800;font-size:1
 </section>
 <section class="panel game hidden" id="game">
 <div class="game-head"><h2>Your lucky grid</h2><span class="pill" id="support-pill">0 SUPPORTS</span></div>
-<p class="hint" style="margin:0 0 14px">Scratch any one card completely to reveal your gift. The other eight gifts will be revealed at the same time.</p>
+<p class="hint" style="margin:0 0 14px">Scratch any one card completely to reveal your gift. The other five gifts will be revealed at the same time.</p>
 <div class="grid" id="grid"></div><div id="result" class="result hidden"></div>
 </section>
 <div class="footer">A ONE-DAY ALZA ORG EXPERIENCE · <span id="footer-date">25.12.2026</span></div></main>
@@ -42,7 +42,25 @@ const $=id=>document.getElementById(id);
 const PREVIEW_ONLY=true;
 function callApi(payload){throw new Error('Preview mode does not save entries.');}
 function shuffleLocal(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function previewGifts(supports){const low=[{"name":"KitKat 4 Finger","price":28,"image":"https://www.starquik.com/cdn/shop/files/SQ106515_FOP_33713dd2-c05f-4347-9793-8127296f631d.jpg?v=1776844343"},{"name":"Dairy Milk 25g","price":25,"image":"https://dukaan.b-cdn.net/1000x1000/webp/asgard/8afa62ef8687e7bd4c5582306b5d112f94ecd402114e97bdfa71c08c9c7dd8c0.jpg"},{"name":"Cadbury 5 Star","price":20,"image":"https://storage.googleapis.com/shy-pub/330294/Cadbury-5-Star-Chocolate-Bar-10-1759509474404.jpeg"},{"name":"Cadbury Gems","price":10,"image":"https://quickcartapp.in/uploads/media/2025/100021029_13-cadbury-gems-sugar-coated-chocolate.png"},{"name":"Britannia Gobbles Fruity Fun Cake","price":25,"image":"https://cdn.grofers.com/da/cms-assets/cms/product/rc-upload-1778600849185-3.jpg"},{"name":"Winkies Rich & Moist Plum Cake","price":53,"image":"https://cdn.grofers.com/da/cms-assets/cms/product/rc-upload-1778041150974-938.jpg"}];const mid=[{"name":"Britannia Fudge It Brownie","price":68,"image":"https://www.bbassets.com/media/uploads/p/l/40359559_1-britannia-veg-fudge-it-choco-browine-cake.jpg"},{"name":"Cadbury Choc-Layered Cake","price":70,"image":"https://www.bbassets.com/media/uploads/p/xl/40196698_12-cadbury-chocobakes-choc-layered-cakes-family-pack.jpg"},{"name":"Cadbury Brownie 114g","price":85,"image":"https://www.bbassets.com/media/uploads/p/xl/40357685_3-cadbury-cadbury-brownie-114g.jpg"}];const premium=[{"name":"Britannia Festive Plum Cake 250g","price":110,"image":"https://cdn.grofers.com/da/cms-assets/cms/product/3d980dc0-1136-4368-acf8-c76af71ad591.jpg?ts=1734065898"},{"name":"Sunfeast Dark Fantasy Yumfills 242g","price":92,"image":"https://bazaar5.com/image/cache/catalog/pro/product/apiData/b06wgm2hk2-sunfeast-dark-fantasy-yumfills-242g-rich-chocolate-pie-cake-0-2560x2560.jpg"},{"name":"Lotte Choco Pie 12 Pack","price":139,"image":"https://shop.yutaka.london/cdn/shop/files/23747.jpg?v=1689541104"},{"name":"Orion Choco Pie 12 Pack","price":121,"image":"https://www.silkrute.co.nz/images/detailed/2391/714IcsRl5MS.jpg"}];const pick=a=>a[Math.floor(Math.random()*a.length)];return shuffleLocal(supports<8?Array.from({length:9},()=>pick(low)):[pick(mid),pick(mid),pick(mid),...Array.from({length:6},()=>pick(premium))]);}
+function previewGifts(supports){
+ const low=[
+  {name:"Cadbury Dairy Milk Small",price:10,image:"https://dukaan.b-cdn.net/1000x1000/webp/asgard/8afa62ef8687e7bd4c5582306b5d112f94ecd402114e97bdfa71c08c9c7dd8c0.jpg"},
+  {name:"Nestlé Munch",price:10,image:""},
+  {name:"Nestlé Milkybar",price:10,image:""},
+  {name:"Cadbury 5 Star",price:20,image:"https://storage.googleapis.com/shy-pub/330294/Cadbury-5-Star-Chocolate-Bar-10-1759509474404.jpeg"},
+  {name:"Cadbury Gems",price:10,image:""},
+  {name:"KitKat 4 Finger",price:28,image:"https://www.starquik.com/cdn/shop/files/SQ106515_FOP_33713dd2-c05f-4347-9793-8127296f631d.jpg?v=1776844343"}
+ ];
+ const high=[
+  {name:"Cadbury Dairy Milk Silk",price:80,image:""},
+  {name:"Cadbury Dairy Milk Large Bar",price:100,image:""},
+  {name:"Britannia Festive Plum Cake 250g",price:110,image:"https://cdn.grofers.com/da/cms-assets/cms/product/3d980dc0-1136-4368-acf8-c76af71ad591.jpg?ts=1734065898"},
+  {name:"Cadbury Brownie 114g",price:85,image:"https://www.bbassets.com/media/uploads/p/xl/40357685_3-cadbury-cadbury-brownie-114g.jpg"},
+  {name:"Lotte Choco Pie 12 Pack",price:139,image:"https://shop.yutaka.london/cdn/shop/files/23747.jpg?v=1689541104"},
+  {name:"Sunfeast Dark Fantasy Yumfills 242g",price:92,image:"https://bazaar5.com/image/cache/catalog/pro/product/apiData/b06wgm2hk2-sunfeast-dark-fantasy-yumfills-242g-rich-chocolate-pie-cake-0-2560x2560.jpg"}
+ ];
+ return shuffleLocal((supports<8?low:high).slice());
+}
 
 function modal(title,msg,icon="✨"){ $("modal-title").textContent=title;$("modal-text").textContent=msg;$("modal-icon").textContent=icon;$("modal").classList.remove("hidden");}
 $("modal-ok").onclick=()=> $("modal").classList.add("hidden");
@@ -91,7 +109,7 @@ $("start").onclick=async()=>{
  catch(e){modal("Unable to start preview",e.message,"⚠️");}
  finally{$("start").disabled=false;$("start").textContent="UNLOCK MY SCRATCH CARD";}
 };
-function buildGrid(){const grid=$("grid");grid.innerHTML="";for(let i=0;i<9;i++){
+function buildGrid(){const grid=$("grid");grid.innerHTML="";for(let i=0;i<6;i++){
  const card=document.createElement("div");card.className="card";card.innerHTML='<div class="amount">?</div><canvas class="foil"></canvas>';grid.appendChild(card);
  const canvas=card.querySelector("canvas"),ctx=canvas.getContext("2d");let scratching=false,moves=0,done=false;
  function cover(){const rect=card.getBoundingClientRect();canvas.width=Math.max(1,Math.floor(rect.width*devicePixelRatio));canvas.height=Math.max(1,Math.floor(rect.height*devicePixelRatio));ctx.scale(devicePixelRatio,devicePixelRatio);const g=ctx.createLinearGradient(0,0,rect.width,rect.height);g.addColorStop(0,"#d7dce4");g.addColorStop(.45,"#7d899b");g.addColorStop(1,"#c2c9d2");ctx.fillStyle=g;ctx.fillRect(0,0,rect.width,rect.height);ctx.fillStyle="#303a4b";ctx.font="800 12px system-ui";ctx.textAlign="center";ctx.fillText("SCRATCH HERE",rect.width/2,rect.height/2);ctx.globalCompositeOperation="destination-out";}

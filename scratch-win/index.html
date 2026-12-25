@@ -53,13 +53,15 @@ function previewGifts(supports){
  ];
  const high=[
   {name:"Cadbury Dairy Milk Silk",price:80,image:"https://images.apollo247.in/pub/media/catalog/product/d/a/dai0045_1.jpg"},
-  {name:"Cadbury Dairy Milk Large Bar",price:100,image:"https://digitalcontent.api.tesco.com/v2/media/ghs/cd28bbff-9d33-423f-a5d0-b95a239bc62f/ad552c44-6364-4449-905c-4f533fd2a0bf_1578867719.jpeg?h=960&w=960"},
   {name:"Britannia Festive Plum Cake 250g",price:110,image:"https://cdn.grofers.com/da/cms-assets/cms/product/3d980dc0-1136-4368-acf8-c76af71ad591.jpg?ts=1734065898"},
   {name:"Cadbury Brownie 114g",price:85,image:"https://www.bbassets.com/media/uploads/p/xl/40357685_3-cadbury-cadbury-brownie-114g.jpg"},
   {name:"Lotte Choco Pie 12 Pack",price:139,image:"https://shop.yutaka.london/cdn/shop/files/23747.jpg?v=1689541104"},
   {name:"Sunfeast Dark Fantasy Yumfills 242g",price:92,image:"https://www.bbassets.com/media/uploads/p/xl/40110218_3-sunfeast-choco-pie-dark-fantasy-yumfills-pie.jpg"}
  ];
- return shuffleLocal((supports<8?low:high).slice());
+ const ferreroShowcase={name:"Ferrero Rocher 4 Pieces · Special Showcase",price:180,image:"https://www.ferrerorocher.com/int/sites/ferrerorocher20_int/files/2021-09/4_pieces.png"};
+ const gifts=shuffleLocal(high.slice());
+ gifts.splice(Math.floor(Math.random()*6),0,ferreroShowcase);
+ return supports<8?shuffleLocal(low.slice()):gifts;
 }
 
 function modal(title,msg,icon="✨"){ $("modal-title").textContent=title;$("modal-text").textContent=msg;$("modal-icon").textContent=icon;$("modal").classList.remove("hidden");}

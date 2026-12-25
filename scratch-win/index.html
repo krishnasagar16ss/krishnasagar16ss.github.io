@@ -40,7 +40,7 @@ const API="https://sqgymglyshbyqhlnmxlj.supabase.co/functions/v1/scratch-win-api
 let associates=[],activeAttempt=null,selectedName="",selectedAssociate=null,preparedCertificateFile=null;
 const $=id=>document.getElementById(id);
 const PREVIEW_ONLY=true;
-function callApi(payload){throw new Error('Preview mode does not save entries.');}
+async function callApi(payload){const response=await fetch("https://sqgymglyshbyqhlnmxlj.supabase.co/functions/v1/scratch-win-api",{method:"POST",headers:{"Content-Type":"application/json","apikey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzcWd5bWdseXNoYnlocWxubXhsaiIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzkxNDU3Nzk3LCJleHAiOjIxMDcwMzM3OTd9.YLBvJK2B0kOFcRWToIvnHyvyWSXyIWMHzwqQf4frsvM","Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzcWd5bWdseXNoYnlocWxubXhsaiIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzkxNDU3Nzk3LCJleHAiOjIxMDcwMzM3OTd9.YLBvJK2B0kOFcRWToIvnHyvyWSXyIWMHzwqQf4frsvM"},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok)throw new Error(data.message||data.error||"Unable to complete request.");return data;}
 function shuffleLocal(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function previewGifts(supports){
  const low=[
@@ -103,10 +103,10 @@ $("start").onclick=async()=>{
  const supports=Number($("supports").value),person=selectedAssociate;
  if(!person){modal("Select your name","Please tap your name in the search results to select it before continuing.","👤");$("associate").focus();return;}
  if($("supports").value===""||!Number.isInteger(supports)||supports<0){modal("Enter support count","Please enter your support count before scratching.","✍️");return;}
- if(supports>=100){modal("Check your support count","You entered 100 or more. This may be a donation amount rather than the number of supports. Please check your TMC FORM.","⚠️");$("supports").focus();return;}
- $("start").disabled=true;$("start").textContent="PREPARING PREVIEW…";
- try{activeAttempt={preview:true,associate_name:person.name,support_count:supports,card_values:previewGifts(supports)};selectedName=person.name;$("entry").classList.add("hidden");$("game").classList.remove("hidden");$("support-pill").textContent=supports+" SUPPORTS";buildGrid();window.scrollTo({top:$("game").offsetTop-16,behavior:"smooth"});}
- catch(e){modal("Unable to start preview",e.message,"⚠️");}
+ if(supports>=100){modal("Check your support count","You entered 100 or more. Please check your TMC FORM and enter the actual number of supports.","⚠️");$("supports").focus();return;}
+ $("start").disabled=true;$("start").textContent="CHECKING TMC FORM…";
+ try{const data=await callApi({action:"start",associate_id:person.id,associate_name:person.name,support_count:supports});activeAttempt={attempt_id:data.attempt_id,associate_name:person.name,support_count:supports,card_values:data.card_values};selectedName=person.name;$("entry").classList.add("hidden");$("game").classList.remove("hidden");$("support-pill").textContent=supports+" SUPPORTS";buildGrid();window.scrollTo({top:$("game").offsetTop-16,behavior:"smooth"});}
+ catch(e){modal("Unable to start",e.message,"⚠️");}
  finally{$("start").disabled=false;$("start").textContent="UNLOCK MY SCRATCH CARD";}
 };
 function buildGrid(){const grid=$("grid");grid.innerHTML="";for(let i=0;i<6;i++){
@@ -119,22 +119,13 @@ function buildGrid(){const grid=$("grid");grid.innerHTML="";for(let i=0;i<6;i++)
  canvas.addEventListener("pointermove",scratch);canvas.addEventListener("pointerup",()=>scratching=false);canvas.addEventListener("pointercancel",()=>scratching=false);
  }}
 async function reveal(index){if(!activeAttempt)return;document.querySelectorAll(".foil").forEach(c=>c.style.pointerEvents="none");
- try{const a=activeAttempt;if(!a.preview)throw new Error("Preview-only mode is enabled.");
- const selected=a.card_values[index];
- const prizeIndex=selected.name.includes("Special Showcase")?Math.floor(Math.random()*a.card_values.filter(g=>!g.name.includes("Special Showcase")).length):index;
- const realGifts=a.card_values.filter(g=>!g.name.includes("Special Showcase"));
- const winningGift=selected.name.includes("Special Showcase")?realGifts[prizeIndex]:selected;
- a.selected_index=a.card_values.indexOf(winningGift);a.prize_name=winningGift.name;a.prize_image=winningGift.image;a.prize_amount=winningGift.price;
+ try{const a=activeAttempt;const response=await callApi({action:"reveal",attempt_id:a.attempt_id,selected_index:index});const saved=response.attempt;a.card_values=saved.card_values||a.card_values;a.selected_index=saved.selected_index;a.prize_name=saved.prize_name;a.prize_image=saved.prize_image;a.prize_amount=saved.prize_amount;
  document.querySelectorAll(".card").forEach((el,i)=>{const gift=a.card_values[i];el.querySelector(".amount").innerHTML='<div class="gift-card-content"><img src="'+escapeHtml(gift.image)+'" alt="'+escapeHtml(gift.name)+'" loading="lazy"><strong>'+escapeHtml(gift.name)+'</strong></div>';el.querySelector("canvas").classList.add("hidden");if(i===a.selected_index)el.classList.add("winner");});
- const result=$("result");result.classList.remove("hidden");
- const won=a.prize_name;
+ const result=$("result");result.classList.remove("hidden");const won=a.prize_name;
  result.innerHTML='<h3>Congratulations, '+escapeHtml(a.associate_name)+'!</h3><img src="'+escapeHtml(a.prize_image)+'" alt="'+escapeHtml(won)+'" style="width:min(220px,75%);height:160px;object-fit:contain;background:#fff;border-radius:14px;padding:8px;margin:8px auto"><div class="big" style="font-size:24px">'+escapeHtml(won)+'</div><p>Your gift will be provided by ALZA ORG.</p><div class="actions"><button class="primary" id="share" disabled>PREPARING CERTIFICATE…</button><button class="secondary" id="save">SAVE CERTIFICATE</button></div>';
  const certificateName="ALZA-ORG-Gift-"+a.associate_name.replace(/[^a-z0-9]/gi,"-")+".png";
- certificateCanvas(a).then(cert=>cert.toBlob(blob=>{if(!blob){$("share").textContent="SAVE CERTIFICATE";$("share").disabled=false;$("share").onclick=()=>saveCertificate(a);return;}
- preparedCertificateFile=new File([blob],certificateName,{type:"image/png"});$("share").textContent="SHARE CERTIFICATE IMAGE";$("share").disabled=false;
- $("share").onclick=()=>{if(navigator.share){try{navigator.share({files:[preparedCertificateFile],title:"ALZA ORG Scratch & Win",text:"I won "+won+" in ALZA ORG Scratch & Win!"}).catch(err=>{if(err.name!=="AbortError"){downloadBlob(new Blob([preparedCertificateFile],{type:"image/png"}),certificateName);modal("Certificate saved","Attach the saved image in WhatsApp.","📷");}});}catch(err){downloadBlob(new Blob([preparedCertificateFile],{type:"image/png"}),certificateName);modal("Certificate saved","Attach the saved image in WhatsApp.","📷");}}else{downloadBlob(new Blob([preparedCertificateFile],{type:"image/png"}),certificateName);modal("Certificate saved","Attach the saved image in WhatsApp.","📷");}};
- },"image/png"));$("save").onclick=()=>saveCertificate(a);result.scrollIntoView({behavior:"smooth",block:"center"});
- }catch(e){modal("Could not reveal",e.message,"⚠️");}
+ certificateCanvas(a).then(cert=>cert.toBlob(blob=>{if(!blob){$("share").textContent="SAVE CERTIFICATE";$("share").disabled=false;$("share").onclick=()=>saveCertificate(a);return;}preparedCertificateFile=new File([blob],certificateName,{type:"image/png"});$("share").textContent="SHARE CERTIFICATE IMAGE";$("share").disabled=false;$("share").onclick=()=>{if(navigator.share){navigator.share({files:[preparedCertificateFile],title:"ALZA ORG Scratch & Win",text:"I won "+won+" in ALZA ORG Scratch & Win!"}).catch(err=>{if(err.name!=="AbortError"){downloadBlob(new Blob([preparedCertificateFile],{type:"image/png"}),certificateName);modal("Certificate saved","Attach the saved image in WhatsApp.","📷");}});}else{downloadBlob(new Blob([preparedCertificateFile],{type:"image/png"}),certificateName);modal("Certificate saved","Attach the saved image in WhatsApp.","📷");}};},"image/png"));$("save").onclick=()=>saveCertificate(a);result.scrollIntoView({behavior:"smooth",block:"center"});
+ }catch(e){document.querySelectorAll(".foil").forEach(c=>c.style.pointerEvents="auto");modal("Could not reveal",e.message,"⚠️");}
 }
 function certificateCanvas(a){
  const c=document.createElement("canvas");c.width=1200;c.height=1500;const x=c.getContext("2d");
